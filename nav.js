@@ -797,20 +797,6 @@ a,button,.bw-mbar a,.bw-ham,.bw-si{
   <a href="#" id="bwShareWA" target="_blank" rel="noopener noreferrer" class="bw-share-btn bw-share-wa" aria-label="WhatsApp par share karein">💬</a>
   <a href="#" id="bwShareFB" target="_blank" rel="noopener noreferrer" class="bw-share-btn bw-share-fb" aria-label="Facebook par share karein">f</a>
 </div>
-
-<div class="bw-wa-modal" id="bwWaModal" role="dialog" aria-modal="true" aria-label="WhatsApp Channel Follow Karein">
-  <div class="bw-wa-backdrop" id="bwWaBackdrop"></div>
-  <div class="bw-wa-card">
-    <button type="button" class="bw-wa-close" id="bwWaClose" aria-label="बंद करें (Close)">✕</button>
-    <div class="bw-wa-icon">📢</div>
-    <div class="bw-wa-title">हमारा WhatsApp Channel Follow करें!</div>
-    <div class="bw-wa-desc">बिहार जमीन सर्वे 2026 की तारीखें, जमीन के रेट, नए सरकारी नियम और जरूरी अपडेट सबसे पहले सीधे WhatsApp पर पाएं — बिल्कुल मुफ्त।</div>
-    <a href="https://whatsapp.com/channel/0029VbD8TVN9sBIDccVcFb0y" target="_blank" rel="noopener noreferrer" id="bwWaFollow" class="bw-wa-cta">
-      <span class="bw-wa-cta-icon">💬</span> Channel Follow करें
-    </a>
-    <button type="button" class="bw-wa-later" id="bwWaLater">बाद में</button>
-  </div>
-</div>
 `;
 
 window.bwSD = [
@@ -1010,84 +996,6 @@ function initNav(){
     }
   } catch (e) {
     // localStorage unavailable (private browsing etc.) — fail silently, no notice shown
-  }
-
-  try {
-    var waModal = document.getElementById('bwWaModal');
-    var waBackdrop = document.getElementById('bwWaBackdrop');
-    var waClose = document.getElementById('bwWaClose');
-    var waLater = document.getElementById('bwWaLater');
-    var waFollow = document.getElementById('bwWaFollow');
-    if (waModal) {
-      var waTrack = function (action) {
-        try { if (typeof gtag === 'function') { gtag('event', action); } } catch (e2) {}
-      };
-
-      // How many times we've ever shown this + when the last one was —
-      // lets us back off instead of nagging on every single page view.
-      var waAttempts = parseInt(localStorage.getItem('bw_wa_channel_attempts') || '0', 10);
-      var waLastShown = parseInt(localStorage.getItem('bw_wa_channel_last_shown') || '0', 10);
-      var WA_MAX_ATTEMPTS = 3;
-      // Each retry waits longer than the last, and only fires at a moment
-      // the visitor is more likely to say yes — see trigger logic below.
-      var WA_COOLDOWN_MS = [0, 3 * 24 * 60 * 60 * 1000, 7 * 24 * 60 * 60 * 1000];
-
-      var waShow = function () {
-        waModal.classList.add('bw-wa-open');
-        waAttempts += 1;
-        try {
-          localStorage.setItem('bw_wa_channel_attempts', String(waAttempts));
-          localStorage.setItem('bw_wa_channel_last_shown', String(Date.now()));
-        } catch (e2) {}
-        waTrack('whatsapp_channel_shown_attempt_' + waAttempts);
-      };
-
-      var waDismiss = function (reason) {
-        waModal.classList.remove('bw-wa-open');
-        if (reason === 'followed') {
-          try { localStorage.setItem('bw_wa_channel_followed', '1'); } catch (e2) {}
-        }
-        waTrack('whatsapp_channel_' + reason);
-      };
-
-      if (waClose) waClose.addEventListener('click', function () { waDismiss('dismissed'); });
-      if (waBackdrop) waBackdrop.addEventListener('click', function () { waDismiss('dismissed'); });
-      if (waLater) waLater.addEventListener('click', function () { waDismiss('dismissed'); });
-      if (waFollow) waFollow.addEventListener('click', function () { waDismiss('followed'); });
-
-      var alreadyFollowed = !!localStorage.getItem('bw_wa_channel_followed');
-      var underAttemptCap = waAttempts < WA_MAX_ATTEMPTS;
-      var cooldownDone = (Date.now() - waLastShown) >= (WA_COOLDOWN_MS[waAttempts] || 0);
-
-      if (!alreadyFollowed && underAttemptCap && cooldownDone) {
-        if (waAttempts === 0) {
-          // First-ever visit: surface it quickly so every new visitor sees it.
-          setTimeout(waShow, 1200);
-        } else {
-          // Retries earn their spot at a higher-intent moment instead of
-          // interrupting again on arrival: when the visitor is about to
-          // leave (mouse heads for the top of the screen), or — since that
-          // signal doesn't exist on mobile — after they've stuck around
-          // reading for a while. Whichever happens first wins, once.
-          var waRetryFired = false;
-          var waFireRetry = function () {
-            if (waRetryFired) return;
-            // Don't stack on top of this page's own exit-intent popup if
-            // it happens to be open at the same moment.
-            var otherExit = document.getElementById('exit-intent-modal');
-            if (otherExit && !otherExit.classList.contains('hidden')) return;
-            waRetryFired = true;
-            waShow();
-          };
-          document.addEventListener('mouseleave', function (e) {
-            if (e.clientY < 10) waFireRetry();
-          });
-          setTimeout(waFireRetry, 20000);
-        }
-      }
-    }
-  } catch (e) {
-    // WhatsApp channel prompt is progressive enhancement — never block page rendering
   }
 
   try { bwInitShare(); } catch (e) { /* share widget is progressive enhancement */ }
