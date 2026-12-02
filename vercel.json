@@ -46,6 +46,11 @@
       "source": "/blog/bihar-bhumi-dakhil-kharij-online-process-2026",
       "destination": "/dakhil-kharij",
       "permanent": true
+    },
+    {
+      "source": "/terms",
+      "destination": "/disclaimer",
+      "permanent": true
     }
   ]
 }
