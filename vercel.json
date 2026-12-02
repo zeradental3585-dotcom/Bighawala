@@ -11,6 +11,41 @@
       "source": "/saathi-bot.html",
       "destination": "/ask-expert",
       "permanent": true
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/privacy-policy",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy-policy",
+      "permanent": true
+    },
+    {
+      "source": "/terms.html",
+      "destination": "/disclaimer",
+      "permanent": true
+    },
+    {
+      "source": "/terms-of-service",
+      "destination": "/disclaimer",
+      "permanent": true
+    },
+    {
+      "source": "/dakhil-kharij-bihar",
+      "destination": "/dakhil-kharij",
+      "permanent": true
+    },
+    {
+      "source": "/sitemap",
+      "destination": "/sitemap.xml",
+      "permanent": true
+    },
+    {
+      "source": "/blog/bihar-bhumi-dakhil-kharij-online-process-2026",
+      "destination": "/dakhil-kharij",
+      "permanent": true
     }
   ]
 }
